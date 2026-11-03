@@ -142,7 +142,7 @@ static __attribute__((noinline)) double as_tanpi_database(double x, double f){
   uint64_t p = 0;
   double ax = __builtin_fabs(x);
   int32_t e = (aix>>52)-1022;
-  if(e>=0){ // take into account periodic structure of tan
+  if(e>=0){ // |x|>=0.5, take into account periodic structure of tan
     b64u64_u t = {.u = aix&~(~(uint64_t)0>>(12+e))};
     ax -= t.f;
     p = ((aix|(uint64_t)1<<52)>>(52-e))&1;
@@ -162,6 +162,16 @@ static __attribute__((noinline)) double as_tanpi_database(double x, double f){
     m = (a + b)/2;
   }
   return f;
+}
+
+// th, tl <- (nh+nl) / (mh+ml) where th is the return value
+static inline double
+divdd (double nh, double nl, double mh, double ml, double *tl)
+{
+  double imh = 1/mh;
+  double th = nh*imh;
+  *tl = __builtin_fma(nh, imh,-th) + (nl + nh * (__builtin_fma(-mh, imh, 1) - ml * imh)) * imh;
+  return th;
 }
 
 double cr_tanpi(double x){
@@ -321,9 +331,8 @@ double cr_tanpi(double x){
       ml = dm - ml;
       nh = fasttwosum(nh, th, &dn);
       nl += dn + tl;
-      double imh = 1/mh;
-      th = nh*imh;
-      tl = __builtin_fma(nh, imh,-th) + (nl + nh * (__builtin_fma(-mh, imh, 1) - ml * imh)) * imh;
+      // divide nh+nl by mh+ml
+      th = divdd (nh, nl, mh, ml, &tl);
     }
     th = fasttwosum(th,tl,&tl);
     res = th;

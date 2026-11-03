@@ -93,7 +93,7 @@ get_flag (void)
   return _mm_getcsr ();
 #else
   fexcept_t flag;
-  fegetexceptflag (&flag, FE_INEXACT);
+  fegetexceptflag (&flag, FE_INEXACT | FE_UNDERFLOW);
   return flag;
 #endif
 }
@@ -104,7 +104,7 @@ set_flag (FLAG_T flag)
 #if defined(__x86_64__)
   _mm_setcsr (flag);
 #else
-  fesetexceptflag (&flag, FE_INEXACT);
+  fesetexceptflag (&flag, FE_INEXACT | FE_UNDERFLOW);
 #endif
 }
 
@@ -1750,6 +1750,12 @@ double cr_pow (double x, double y) {
 
   exp_1 (&res_h, &res_l, rh, rl, s); /* 1 <= res_h < 2 */
   /* See Lemma 7 from reference [5] for the error analysis of exp_1(). */
+
+  /* avoid a spurious underflow: if |rh| < 2^-511, then exp(rh+rl) will
+     round to 1 */
+  f64_u _rh = {.f = rh};
+  if (__builtin_expect (((_rh.u >> 52) & 0x7ff) < 0x200, 0))
+    set_flag (flag);
 
   /* The error bounds 2^-63.797 and 2^-57.579 are those from Algorithm
      phase_1 from reference [5]. */
