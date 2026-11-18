@@ -6,7 +6,7 @@ builds on Linux, macOS, and Windows.
 
 The implementation is a snapshot of the `src/binary64` directory of the
 [CORE-MATH](https://core-math.gitlabpages.inria.fr) project at commit
-`660067dfd3e751c8f07acc31c899ff410aa7206e` from 2026-11-01, with the build and testing
+`1851882b0f85ed581af9185cfa020992cec9e7a1` from 2026-11-17, with the build and testing
 infrastructure removed. The function sources are otherwise unchanged.
 
 The `lgamma` function is omitted because Windows' `math.h` does not provide `signgam`.
