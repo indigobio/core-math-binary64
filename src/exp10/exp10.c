@@ -270,7 +270,7 @@ static double __attribute__((noinline)) as_exp10_accurate(double x){
   double t0h = t0[i0][1], t0l = t0[i0][0];
   double t1h = t1[i1][1], t1l = t1[i1][0];
   double tl, th = muldd(t0h,t0l, t1h,t1l, &tl);
-  const double l0 = 0x1.34413508p-14, l1 = -0x1.f79fef311f12bp-46, l2 = -0x1.ac0b7c917826bp-101;
+  static const double l0 = 0x1.34413508p-14, l1 = -0x1.f79fef311f12bp-46, l2 = -0x1.ac0b7c917826bp-101;
   double dx = x - l0*t, dxl = l1*t, dxll = l2*t + __builtin_fma(l1,t,-dxl);
   double dxh = dx + dxl; dxl = ((dx - dxh) + dxl) + dxll;
   double fl, fh = opolydd(dxh,dxl, 6,c, &fl);
@@ -354,13 +354,13 @@ double cr_exp10(double x){
   double t0h = t0[i0][1], t0l = t0[i0][0];
   double t1h = t1[i1][1], t1l = t1[i1][0];
   double tl, th = muldd(t0h,t0l, t1h,t1l, &tl);
-  const double l0 = 0x1.34413508p-14, l1 = 0x1.f79fef311f12bp-46;
+  static const double l0 = 0x1.34413508p-14, l1 = 0x1.f79fef311f12bp-46;
   double dx = (x - l0*t) - l1*t, dx2 = dx*dx;
   static const double ch[] =
     {0x1.26bb1bbb55516p+1, 0x1.53524c73cea69p+1, 0x1.0470591fd74e1p+1, 0x1.2bd760a1f32a5p+0};
   double p = (ch[0] + dx*ch[1]) + dx2*(ch[2] + dx*ch[3]);
   double fh = th, fx = th*dx, fl = tl + fx*p;
-  double eps = 2.17e-19;
+  static const double eps = 2.17e-19;
   if(__builtin_expect(ix.u<0xc0733a7146f72a42ull, 0)){
     // x > -0x1.33a7146f72a42p+8
     double ub = fh + (fl + eps), lb = fh + (fl - eps);

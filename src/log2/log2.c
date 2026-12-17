@@ -173,7 +173,7 @@ double cr_log2(double x){
   u64 j = (t.u + ((u64)B[i].c0<<33) + ((int64_t)B[i].c1*(d>>16)))>>(52-10);
   t.u |= (int64_t)0x3ff<<52;
   int i1 = j>>5, i2 = j&0x1f;
-  const double l2h = 0x1.71548p+0, l2l = -0x1.ad47a2f472159p-22;
+  static const double l2h = 0x1.71548p+0, l2l = -0x1.ad47a2f472159p-22;
   double r = r1[i1]*r2[i2];
   double o = r*t.f, dxl = __builtin_fma(r,t.f,-o), dxh = o - l2h, dx = dxh + dxl, dx2 = dx*dx;
   double f = dx2*((c[0] + dx*c[1]) + dx2*(c[2] + dx*c[3]));
@@ -181,7 +181,7 @@ double cr_log2(double x){
   double lh = lt + dxh, ll = (lt - lh) + dxh;
   ll += ((l1[i1][0] + l2[i2][0]) + dxl) + dxh*l2l;
   ll += f;
-  const double eps = 2.64e-22;
+  static const double eps = 2.64e-22;
   double lb = lh + (ll - eps), ub = lh + (ll + eps);
   if(__builtin_expect(lb==ub, 1)) return lb;
   return as_log2_refine(x, ub);

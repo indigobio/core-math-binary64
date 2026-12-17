@@ -335,8 +335,9 @@ static double asinpi_tiny (double x)
   if (x == 0)
     return x;
 
-  /* deal with generic exceptional case +/-0x1.59af9a1194efep-xxx */
-  if ((au << 12) == 0x59af9a1194efe000llu)
+  /* deal with generic exceptional case +/-0x1.59af9a1194efe * 2^e
+     for e >= -1020 */
+  if ((au << 12) == 0x59af9a1194efe000llu && (au >> 52) > 2)
   {
     int e = (t.u >> 52) & 0x7ff;
     h = 0x1.b824198b94a89p-56;

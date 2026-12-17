@@ -1136,7 +1136,7 @@ cr_erfc_accurate (double x)
       {-0x1.941e961c5253bp-48, 0x1.000000000001dp+0, -0x1.fffffffffffffp-54},
       {-0x1.3f0aac6733857p-48, 0x1.0000000000017p+0, -0x1.fffffffffffffp-54},
       {-0x1.dc87cb831c792p-37, 0x1.0000000010cdbp+0, -0x1.fffffffffffffp-54},
-      {-0x1.b71f3a10691d9p-37, 0x1.000000000f7bfp+0, -0x1.fffffffffffffp-54},
+      {-0x1.b71f3a10691d9p-37, 0x1.000000000f7bfp+0, 0x1.fffffffffffffp-54},
       {-0x1.cea935ba73f4cp-32, 0x1.000000020a0e9p+0, 0x1.fffffffffffffp-54},
       {-0x1.abaf3b436049ep-25, 0x1.000000f14b8e3p+0, 0x1.fffffffffffffp-54},
       {-0x1.d4c18d3599cbep-19, 0x1.0000421de806fp+0, -0x1.fffffffffffffp-54},
@@ -1146,7 +1146,7 @@ cr_erfc_accurate (double x)
       {-0x1.d4af8adb90116p-4, 0x1.20e8e5d1e73ffp+0, 0x1.ffffffffffffep-54},
       {-0x1.f9a4a209ca0e4p+0, 0x1.feaa166e384c9p+0, 0x1.ffffffffffffep-54},
     };
-    for (int i = 0; i < 17; i++)
+    for (unsigned int i = 0; i < sizeof(exceptions)/sizeof(exceptions[0]); i++)
       if (x == exceptions[i][0])
         return exceptions[i][1] + exceptions[i][2];
     cr_erf_accurate (&h, &l, -x);

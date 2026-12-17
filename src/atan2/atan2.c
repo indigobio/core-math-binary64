@@ -1,6 +1,7 @@
 /* Correctly-rounded atan2 function for two binary64 values.
 
-Copyright (c) 2024-2025 Paul Zimmermann and Alexei Sibidanov
+Copyright (c) 2024-2026 Paul Zimmermann and Alexei Sibidanov
+Copyright (c) 2026 eth100tx
 
 This file is part of the CORE-MATH project
 (https://core-math.gitlabpages.inria.fr/).
@@ -22,6 +23,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+*/
+
+/* References:
+   [1] Bounds on Runs of Zeros and Ones for Algebraic Functions
+       Tomás Lang, Jean-Michel Muller
+       IEEE Symposium on Computer Arithmetic 2001
 */
 
 /* This implementation was possible with the help of Silviu-Ioan Filip,
@@ -203,7 +210,6 @@ atan2_accurate (double y, double x)
   fenv_t env;
   feholdexcept(&env);
   int underflow;
-  int overflow = fetestexcept (FE_OVERFLOW);
   double res;
   /* First check when t=y/x is small and exact and x > 0, since for
      |t| <= 0x1.d12ed0af1a27fp-27, atan(t) rounds to t (to nearest). */
@@ -382,12 +388,10 @@ atan2_accurate (double y, double x)
   }
   res = tint_tod (z, err, y, x);
  end:
-  if (!overflow)
-    feclearexcept (FE_OVERFLOW);
-  if (!underflow)
-    feclearexcept (FE_UNDERFLOW);
+  /* feholdexcept cleared the flags. feupdateenv restores caller flags. */
+  feclearexcept (FE_OVERFLOW | (underflow ? 0 : FE_UNDERFLOW));
 #ifdef CORE_MATH_SUPPORT_ERRNO
-  else
+  if (underflow)
     errno = ERANGE; // underflow
 #endif
   feupdateenv(&env);
@@ -528,7 +532,7 @@ double cr_atan2 (double y0, double x0){
   double fl = f2[jt][0]*__builtin_copysign(1,sgn.f);
   fh += O[kw][0];
   fl += O[kw][1];
-  if(__builtin_expect(x<0x1p-920, 0)){x *= 0x1p920; y *= 0x1p920;}
+  if(__builtin_expect(x<0x1p-917, 0)){x *= 0x1p917; y *= 0x1p917;}
   if(__builtin_expect(x>0x1p1022, 0)){
     if(__builtin_expect(jt != 0,1)){
       x *= 0x1p-1; y *= 0x1p-1;

@@ -300,7 +300,7 @@ double cr_atanh(double x){
   int i1 = j>>5, i2 = j&0x1f;
   double r = (0.5*r1[i1])*r2[i2], dx = __builtin_fma(r, t.f, -0.5), dx2 = dx*dx, rx = r*t.f, dxl = __builtin_fma(r,t.f,-rx);
   double f = dx2*((c[0] + dx*c[1]) + dx2*(c[2] + dx*c[3] + dx2*c[4]));
-  const double l2h = 0x1.62e42fefa3ap-2, l2l = -0x1.0ca86c3898dp-50;
+  static const double l2h = 0x1.62e42fefa3ap-2, l2l = -0x1.0ca86c3898dp-50;
   double lh = (l1[i1][1] + l2[i2][1]) + l2h*ed, ll;
   lh = fasttwosum(lh,rx-0.5,&ll);
   ll += l2l*ed + (l1[i1][0] + l2[i2][0]) + dxl + 0.5*tl/th;
@@ -438,7 +438,7 @@ static double as_atanh_refine(double x, double zh, double zl, double a){
   b64u64_u v = {.f = a - ed + 0x1.00008p+0};
   u64 i = (v.u - ((u64)0x3ff<<52))>>(52-16);
   int i1 = i>>12, i2 = (i>>8)&0xf, i3 = (i>>4)&0xf, i4 = i&0xf;
-  const double l20 = 0x1.62e42fefa3ap-2, l21 = -0x1.0ca86c3898dp-50, l22 = 0x1.f97b57a079ap-104;
+  static const double l20 = 0x1.62e42fefa3ap-2, l21 = -0x1.0ca86c3898dp-50, l22 = 0x1.f97b57a079ap-104;
   double el2 = l22*ed, el1 = l21*ed, el0 = l20*ed;
   double L[3];
   L[0] = LL[0][i1][0] + LL[1][i2][0] + (LL[2][i3][0] + LL[3][i4][0]) + el0;

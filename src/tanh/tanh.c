@@ -95,7 +95,7 @@ static double __attribute__((noinline)) as_exp_accurate(double x, double t, doub
   static const double ch[][2] = {
     {0x1p+0, 0x1.6c16bd194535dp-94}, {0x1p-1, -0x1.8259d904fd34fp-93},
     {0x1.5555555555555p-3, 0x1.53e93e9f26e62p-57}};
-  const double l2h = 0x1.62e42ffp-13, l2l = 0x1.718432a1b0e26p-47, l2ll = 0x1.9ff0342542fc3p-102;
+  static const double l2h = 0x1.62e42ffp-13, l2l = 0x1.718432a1b0e26p-47, l2ll = 0x1.9ff0342542fc3p-102;
   double dx = x - l2h*t, dxl = l2l*t, dxll = l2ll*t + __builtin_fma(l2l,t,-dxl);
   double dxh = dx + dxl; dxl = ((dx - dxh) + dxl) + dxll;
   double fl = dxh*(0x1.5555555555555p-5 + dxh *(0x1.11111113e93e9p-7 + dxh *0x1.6c16c169400a7p-10));
@@ -264,7 +264,7 @@ double cr_tanh(double x){
     double df = __builtin_copysign(0x1p-55, x);
     return f - df;
   }
-  const double s = -0x1.71547652b82fep+13;
+  static const double s = -0x1.71547652b82fep+13;
   double v0 = __builtin_fma(ax, s, 0x1.8000004p+25);
   b64u64_u jt = {.f = v0};
 #if defined(__x86_64__)
@@ -325,7 +325,7 @@ double cr_tanh(double x){
     tl = t0h*t1l + t1h*t0l + __builtin_fma(t0h, t1h,-th);
     th *= sp.f;
     tl *= sp.f;
-    const double l2h = -0x1.62e42ffp-14, l2l = -0x1.718432a1b0e26p-48;
+    static const double l2h = -0x1.62e42ffp-14, l2l = -0x1.718432a1b0e26p-48;
     double dx = (l2h*t - ax) - l2l*t, dx2 = dx*dx;
     double p = dx*((ch[0] + dx*ch[1]) + dx2*(ch[2] + dx*ch[3]));
     double rh = th, rl = tl + rh*p;

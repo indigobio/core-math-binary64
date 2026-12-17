@@ -215,7 +215,6 @@ rshift (tint_t *a, const tint_t *b, int k)
   }
   else
     a->_h = a->_l = 0;
-  // printf ("exit rshift a="); print_tint (a);
 }
 
 // shift left by k bits (only deal with the significand)
@@ -380,6 +379,109 @@ static inline double as_ldexp(double x, int64_t i){
 #endif
 }
 
+/* deal with exceptional cases that would give
+   "Unexpected worst-case found".
+   Return zero if no exception is found, otherwise the correctly-rounded
+   value. */
+static double
+exceptions (double y, double x)
+{
+  static const double T[][2] = {
+    {0x1.8000000000003p-51, 0x1.0000000000003p+0},
+    {0x1.7fffffffffffdp-51, 0x1.ffffffffffffap-1},
+    {0x1.dffffffffffe2p-49, 0x1.3ffffffffffe2p-1},
+    {0x1.4ffffffffffebp-48, 0x1.bffffffffffd6p-1},
+    {0x1.e00000000000fp-50, 0x1.400000000000fp-1},
+    {0x1.dffffffffffb5p-47, 0x1.fffffffffff88p-1},
+    {0x1.b00000000001bp-49, 0x1.200000000001bp-1},
+    {0x1.800000000000cp-50, 0x1.000000000000cp-1},
+    {0x1.2000000000012p-48, 0x1.8000000000024p-1},
+    {0x1.8000000000006p-51, 0x1.0000000000006p-1},
+    {0x1.7fffffffffff4p-49, 0x1.fffffffffffe8p-1},
+    {0x1.2000000000009p-49, 0x1.8000000000012p-1},
+    {0x1.e00000000001ep-49, 0x1.400000000001ep-1},
+    {0x1.1fffffffffff7p-49, 0x1.7ffffffffffeep-1},
+    {0x1.affffffffffe5p-49, 0x1.1ffffffffffe5p-1},
+    {0x1.7fffffffffffap-50, 0x1.ffffffffffff4p-1},
+    {0x1.1ffffffffffeep-48, 0x1.7ffffffffffdcp-1},
+    {0x1.7ffffffffffe8p-48, 0x1.fffffffffffdp-1},
+    {0x1.1ffffffffffe5p-47, 0x1.fffffffffffb8p-1},
+    {0x1.dfffffffffff1p-50, 0x1.3fffffffffff1p-1},
+    {0x1.5000000000015p-48, 0x1.c00000000002ap-1},
+    {0x1.200000000001bp-48, 0x1.0000000000024p-1},
+    {0x1.8000000000018p-49, 0x1.0000000000018p-1},
+    {0x1.e00000000004bp-48, 0x1.000000000003cp-1},
+    {0x1.1ffffffffff94p-45, 0x1.ffffffffffeep-1},
+    {0x1.7ffffffffffap-46, 0x1.fffffffffff4p-1},
+    {0x1.dffffffffff88p-47, 0x1.3ffffffffff88p-1},
+    {0x1.07fffffffffbep-46, 0x1.5ffffffffff7cp-1},
+    {0x1.07fffffffffdfp-47, 0x1.5ffffffffffbep-1},
+    {0x1.0800000000021p-47, 0x1.6000000000042p-1},
+    {0x1.0800000000042p-46, 0x1.6000000000084p-1},
+    {0x1.1ffffffffffb8p-46, 0x1.7ffffffffff7p-1},
+    {0x1.1ffffffffffcap-46, 0x1.fffffffffff7p-1},
+    {0x1.1ffffffffffdcp-47, 0x1.7ffffffffffb8p-1},
+    {0x1.2000000000024p-47, 0x1.8000000000048p-1},
+    {0x1.2000000000036p-47, 0x1.0000000000048p-1},
+    {0x1.2000000000048p-46, 0x1.800000000009p-1},
+    {0x1.200000000006cp-46, 0x1.000000000009p-1},
+    {0x1.37fffffffffb2p-46, 0x1.9ffffffffff64p-1},
+    {0x1.37fffffffffd9p-47, 0x1.9ffffffffffb2p-1},
+    {0x1.3800000000027p-47, 0x1.a00000000004ep-1},
+    {0x1.380000000004ep-46, 0x1.a00000000009cp-1},
+    {0x1.4ffffffffffacp-46, 0x1.bffffffffff58p-1},
+    {0x1.4ffffffffffd6p-47, 0x1.bffffffffffacp-1},
+    {0x1.500000000002ap-47, 0x1.c000000000054p-1},
+    {0x1.5000000000054p-46, 0x1.c0000000000a8p-1},
+    {0x1.67fffffffff79p-46, 0x1.3ffffffffff4cp-1},
+    {0x1.67fffffffffa6p-46, 0x1.dffffffffff4cp-1},
+    {0x1.67fffffffffd3p-47, 0x1.dffffffffffa6p-1},
+    {0x1.680000000002dp-47, 0x1.e00000000005ap-1},
+    {0x1.680000000005ap-46, 0x1.e0000000000b4p-1},
+    {0x1.6800000000087p-46, 0x1.40000000000b4p-1},
+    {0x1.7ffffffffffdp-47, 0x1.fffffffffffap-1},
+    {0x1.800000000003p-48, 0x1.000000000003p-1},
+    {0x1.800000000006p-47, 0x1.000000000006p-1},
+    {0x1.97fffffffffcdp-48, 0x1.0ffffffffffcdp-1},
+    {0x1.9800000000033p-48, 0x1.1000000000033p-1},
+    {0x1.affffffffff5ep-46, 0x1.7ffffffffff28p-1},
+    {0x1.affffffffff94p-47, 0x1.1ffffffffff94p-1},
+    {0x1.affffffffffafp-47, 0x1.7ffffffffff94p-1},
+    {0x1.affffffffffcap-48, 0x1.1ffffffffffcap-1},
+    {0x1.b000000000036p-48, 0x1.2000000000036p-1},
+    {0x1.b000000000051p-47, 0x1.800000000006cp-1},
+    {0x1.b00000000006cp-47, 0x1.200000000006cp-1},
+    {0x1.b0000000000a2p-46, 0x1.80000000000d8p-1},
+    {0x1.c7fffffffffc7p-48, 0x1.2ffffffffffc7p-1},
+    {0x1.c800000000039p-48, 0x1.3000000000039p-1},
+    {0x1.dffffffffff6ap-46, 0x1.fffffffffff1p-1},
+    {0x1.dffffffffffc4p-48, 0x1.3ffffffffffc4p-1},
+    {0x1.e00000000003cp-48, 0x1.400000000003cp-1},
+    {0x1.e000000000078p-47, 0x1.4000000000078p-1},
+    {0x1.e000000000096p-47, 0x1.0000000000078p-1},
+    {0x1.f7fffffffff43p-46, 0x1.bffffffffff04p-1},
+    {0x1.f7fffffffffc1p-48, 0x1.4ffffffffffc1p-1},
+    {0x1.f80000000003fp-48, 0x1.500000000003fp-1},
+    {0x1.f8000000000bdp-46, 0x1.c0000000000fcp-1},
+  };
+  /* When y is subnormal, we scale y,x by 2^64 to be in the normal range,
+     so that we can compare significands. */
+  int subnormal = __builtin_fabs (y) < 0x1p-1022;
+  static const double scale[] = {1.0, 0x1p+64};
+  d64u64 vy = {.f = y * scale[subnormal]}, vx = {.f = x * scale[subnormal]};
+  for (unsigned int i = 0; i < sizeof(T)/sizeof(T[0]); i++) {
+    d64u64 yi = {.f = T[i][0]}, xi = {.f = T[i][1]};
+    uint64_t dy = vy.u - yi.u, dx = vx.u - xi.u;
+    /* Exceptional cases only occur for x > 0, with y of any sign, in that
+       case atan2(y,x) is near zero. */
+    if (x > 0 && (dy<<12)==0 && (dx<<12)==0 && (dy<<1)==(dx<<1))
+      /* in all cases above, the correctly-rounded value is given by y/x,
+         whatever the rounding mode */
+      return y / x;
+  }
+  return 0;
+}
+
 // convert a to a double with correct rouding
 // If err=0, we are converting a double value.
 // Otherwise, err is a bound in ulps on the maximal error on a->l
@@ -410,6 +512,8 @@ tint_tod (const tint_t *a, uint64_t err, double y, double x)
     if ((mm == 0 && (low == 0 || low == 0x400) && ll < err) ||
         (~mm == 0 && (low == 0x3ff || low == 0x7ff) && ~ll < err))
     {
+      double ret = exceptions (y, x);
+      if (ret != 0) return ret;
       printf ("Unexpected worst-case found, please report to core-math@inria.fr:\n");
       printf ("Worst-case of atan2 found: y,x=%la,%la\n", y, x);
       exit (1);

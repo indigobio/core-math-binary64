@@ -287,7 +287,7 @@ double cr_acosh(double x){
   /* l2h+l2l is a double-double approximation of log(2), with error less
      than 2^-102.018, and l2h representable on 42 bits, so that l2h*ed
      is exact */
-  const double l2h = 0x1.62e42fefa38p-1, l2l = 0x1.ef35793c7673p-45;
+  static const double l2h = 0x1.62e42fefa38p-1, l2l = 0x1.ef35793c7673p-45;
   double lh = (l1[i1][1] + l2[i2][1]) + l2h*ed;
   double t1 = (l2l*ed) + (l1[i1][0] + l2[i2][0]);
   double t2 = f + t1;
@@ -472,7 +472,7 @@ static double as_acosh_refine(double x, double a){
   // we have a ~ e+log2(t) thus a-e ~ log2(t)
   u64 i = (v.u - ((u64)0x3ff<<52))>>(52-16); // i = floor(2^16*(v-1))
   int i1 = (i>>12)&0x1f, i2 = (i>>8)&0xf, i3 = (i>>4)&0xf, i4 = i&0xf;
-  const double l20 = 0x1.62e42fefa38p-2, l21 = 0x1.ef35793c768p-46, l22 = -0x1.9ff0342542fc3p-91;
+  static const double l20 = 0x1.62e42fefa38p-2, l21 = 0x1.ef35793c768p-46, l22 = -0x1.9ff0342542fc3p-91;
   double el2 = l22*ed, el1 = l21*ed, el0 = l20*ed;
   double L[3];
   /* since all LL[.][.][0] are multiples of 2^-40, |LL[0][i1][0]| < 0.347,

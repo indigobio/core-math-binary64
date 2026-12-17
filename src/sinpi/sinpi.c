@@ -93,7 +93,7 @@ static double as_sinpi_zero(double x){
   double fl = x2*(cl[0]+x2*(cl[1]+x2*(cl[2])));
   double fh = polydd(x2, dx2, 4, ch, &fl);
   fh = muldd_acc(fh, fl, x3, dx3, &fl);
-  const double pi0 = 0x1.92p+1, pi1 = 0x1.fb54442d1846ap-11, pi2 = -0x1.d9cceba3f91f2p-65;
+  static const double pi0 = 0x1.92p+1, pi1 = 0x1.fb54442d1846ap-11, pi2 = -0x1.d9cceba3f91f2p-65;
   double y0 = pi0*x;
   b64u64_u b = {.f = y0};
   b.u &= ~0ul>>12;

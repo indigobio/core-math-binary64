@@ -322,7 +322,7 @@ static double __attribute__((cold,noinline)) as_exp_accurate(double x){
      {0x1.6c16c16da6973p-10, -0x1.4ba45ab25d2a3p-64}, // degree 6
      {0x1.a01a019eb7f31p-13, -0x1.9091d845ecd36p-67}}; // degree 7
   b64u64_u ix = {.f = x};
-  const double s = 0x1.71547652b82fep+12;
+  static const double s = 0x1.71547652b82fep+12;
   double t = roundeven_finite(x*s);
   i64 jt = t, i0 = (jt>>6)&0x3f, i1 = jt&0x3f, ie = jt>>12;
   double t0h = t0[i0][1], t0l = t0[i0][0];
@@ -331,7 +331,7 @@ static double __attribute__((cold,noinline)) as_exp_accurate(double x){
 
   /* Use Cody-Waite argument reduction: since |x| < 745, we have |t| < 2^23,
      thus since l2h is exactly representable on 29 bits, l2h*t is exact. */
-  const double l2h = 0x1.62e42ffp-13, l2l = 0x1.718432a1b0e26p-47,
+  static const double l2h = 0x1.62e42ffp-13, l2l = 0x1.718432a1b0e26p-47,
     l2ll = 0x1.9ff0342542fc3p-102;
   double dx = x - l2h*t, dxl = l2l*t, dxll = l2ll*t + __builtin_fma(l2l,t,-dxl);
   double dxh = fasttwosum (dx, dxl, &dxl);
@@ -386,13 +386,13 @@ double cr_exp(double x){
       return z * z;
     }
   }
-  const double s = 0x1.71547652b82fep+12;
+  static const double s = 0x1.71547652b82fep+12;
   double t = roundeven_finite(x*s);
   i64 jt = t, i0 = (jt>>6)&0x3f, i1 = jt&0x3f, ie = jt>>12;
   double t0h = t0[i0][1], t0l = t0[i0][0];
   double t1h = t1[i1][1], t1l = t1[i1][0];
   double tl, th = muldd(t0h,t0l, t1h,t1l, &tl);
-  const double l2h = 0x1.62e42ffp-13, l2l = 0x1.718432a1b0e26p-47;
+  static const double l2h = 0x1.62e42ffp-13, l2l = 0x1.718432a1b0e26p-47;
   /* Use Cody-Waite argument reduction: since |x| < 745, we have |t| < 2^23,
      thus since l2h is exactly representable on 29 bits, l2h*t is exact. */
   double dx = (x - l2h*t) + l2l*t, dx2 = dx*dx;
@@ -404,7 +404,7 @@ double cr_exp(double x){
                               0x1.55555553a12f4p-5};
   double p = (ch[0] + dx*ch[1]) + dx2*(ch[2] + dx*ch[3]);
   double fh = th, tx = th*dx, fl = tl + tx*p;
-  double eps = 0x1.27p-62;
+  static const double eps = 0x1.27p-62;
   if(__builtin_expect(ix.u>0xc086232bdd7abcd2ull, 0)){
     // subnormal case: x < -0x1.6232bdd7abcd2p+9
 #ifdef CORE_MATH_SUPPORT_ERRNO

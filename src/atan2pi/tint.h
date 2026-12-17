@@ -26,6 +26,7 @@ SOFTWARE.
 
 #include <stdlib.h> // needed for exit
 #include <inttypes.h>
+#include <fenv.h>
 
 #if (defined(__clang__) && __clang_major__ >= 14) || (defined(__GNUC__) && __GNUC__ >= 14 && __BITINT_MAXWIDTH__ && __BITINT_MAXWIDTH__ >= 128)
 typedef unsigned _BitInt(128) u128;
@@ -402,6 +403,8 @@ tint_tod (const tint_t *a, uint64_t err, double y, double x)
     hh = hh >> sh;
     low = hh & 0x7ff;
     ex += sh;
+    /* if hh < 2^64-2^11 we have underflow whatever the rounding mode */
+    if (hh < 0xfffffffffffff800ull) feraiseexcept (FE_UNDERFLOW);
 #ifdef CORE_MATH_SUPPORT_ERRNO
     if (err != 0)
       errno = ERANGE; // underflow
@@ -524,8 +527,11 @@ static inline void div_tint (tint_t *r, tint_t *b, tint_t *a)
 static inline void div_tint_d (tint_t *r, double b, double a)
 {
   tint_t A[1], B[1];
+  static const double scale[] = {1.0, 0x1p64};
 
-  tint_fromd (A, a);
-  tint_fromd (B, b);
+  /* avoid spurious underflow when both b and a are tiny */
+  int und = __builtin_fabs (b) < 0x1p-1022 && __builtin_fabs (a) < 0x1p-1022;
+  tint_fromd (A, a * scale[und]);
+  tint_fromd (B, b * scale[und]);
   div_tint (r, B, A);
 }

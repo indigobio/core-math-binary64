@@ -235,7 +235,7 @@ reduce_large (double *r, double x)
   /* _T[j] corresponds to _T[j]/2^(64*j) thus _T[j]*x corresponds to
      m*_T[j]*2^(e-1075-64*j). To get a non-zero fractional value,
      we need e-1075-64*j < 0, thus 64*j > e-1075 or 64*j >= e-1074. */
-  int i = (e - 1011) / 64; // i = ceil((e-1074)/64), 0 <= i <= 16
+  int i = (e - 1011) >> 6; // i = ceil((e-1074)/64), 0 <= i <= 16
   int f = (e - 1011) & 0x3f;
   /* the number of fractional bits from m*_T[i] is 64-f, thus we have to
      shift _T[i] by f bits to get 64 fractional bits */
@@ -578,7 +578,7 @@ reduce_large_acc (u128 *r, int *neg, double x)
   /* _T[j] corresponds to _T[j]/2^(64*j) thus _T[j]*x corresponds to
      m*_T[j]*2^(e-1075-64*j). To get a non-zero fractional value,
      we need e-1075-64*j < 0, thus 64*j > e-1075 or 64*j >= e-1074. */
-  int i = -1 + (e - 947) / 64; // i = ceil((e-1074)/64), 0 <= i <= 16
+  int i = -1 + ((e - 947) >> 6); // i = ceil((e-1074)/64), 0 <= i <= 16
   int f = (e - 1011) & 0x3f;
   // shift the table entries
   uint64_t V0 = (i >= 0) ? _T[i] : 0, V1 = _T[i+1], V2 = _T[i+2];

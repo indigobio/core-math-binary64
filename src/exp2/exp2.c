@@ -24,6 +24,27 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+/* Exhaustive checks with -O3 -march=x86-64 and -O3 -march=x86-64-v3:
+ (-2^7,-2^6]: revision aa7673a with eps = 0x1.c0p-63 (instead of 0x1.fdp-63)
+ (-2^6,-2^5]: revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+ (-2^5,-2^4]: revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+ (-2^4,-2^3]: revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+              (done by John Mather)
+ (-2^3,-2^2]: revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+ (-2^2,-2^1]: revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+ (-2^1,-2^0]: revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+ (-2^-6,-2^-7]: revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+ [2^-1,2^0): revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+ [2^0,2^1): revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+ [2^1,2^2): revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+ [2^2,2^3): revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+            (done by John Mather)
+ [2^3,2^4): revision aa7673a (only rndz and without FMA), eps = 0x1.c0p-63
+ [2^4,2^5): in progress
+ [2^5,2^6): in progress (John Mather)
+ [2^6,2^7):
+ */
+
 #include <stdint.h> /* for uint64_t */
 #ifdef CORE_MATH_SUPPORT_ERRNO
 #include <errno.h>
@@ -355,7 +376,8 @@ double cr_exp2(double x){
   static const double c[] =
     {0x1.62e42fefa39efp-13, 0x1.ebfbdff82c58fp-27, 0x1.c6b08d73b3e01p-41, 0x1.3b2ab6fdda001p-55};
   double tz = th*z, fh = th, fl = tz*((c[0] + z*c[1]) + z2*(c[2] + z*c[3])) + tl;
-  double eps = 0x1.fdp-63;
+  static const double eps = 0x1.fdp-63;
+  // fails with eps = 0x1.bfp-63 and x=-0x1.fc0ddfffabb51p+6 (rndz,no fma)
   if(__builtin_expect(ix.u<=0xc08ff00000000000ull, 1)){ // x >= -1022
     // warning: on 32-bit machines, __builtin_expect(frac,1) does not work
     // since only the low 32 bits of frac are taken into account
